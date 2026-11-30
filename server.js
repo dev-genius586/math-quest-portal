@@ -2,41 +2,16 @@ const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { createStorage } = require('./storage');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-const DATA_DIR = path.join(__dirname, 'data');
-const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
 const APK_PATH = path.join(__dirname, 'downloads', 'MathQuest.apk');
 
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-function ensureReviewsFile() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(REVIEWS_FILE)) {
-    fs.writeFileSync(REVIEWS_FILE, '[]', 'utf8');
-  }
-}
-
-function readReviews() {
-  ensureReviewsFile();
-  try {
-    const raw = fs.readFileSync(REVIEWS_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeReviews(reviews) {
-  ensureReviewsFile();
-  fs.writeFileSync(REVIEWS_FILE, JSON.stringify(reviews, null, 2), 'utf8');
-}
+let storage = null;
 
 function parseCookies(req) {
   const header = req.headers.cookie || '';
@@ -102,86 +77,88 @@ app.get('/download/math-quest.apk', (_req, res) => {
   res.download(APK_PATH, 'MathQuest.apk');
 });
 
-app.get('/api/reviews', (req, res) => {
-  const reviewerId = getOrSetReviewerId(req, res);
-  const reviews = readReviews();
-  const sorted = [...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  const hasReviewed = sorted.some(r => r.reviewerId === reviewerId);
+app.get('/api/reviews', async (req, res) => {
+  try {
+    const reviewerId = getOrSetReviewerId(req, res);
+    const reviews = await storage.getReviews();
+    const sorted = [...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const hasReviewed = sorted.some(r => r.reviewerId === reviewerId);
 
-  res.json({
-    hasReviewed,
-    stats: computeStats(sorted),
-    reviews: sorted.map(r => sanitizeReviewForClient(r, reviewerId))
+    res.json({
+      hasReviewed,
+      stats: computeStats(sorted),
+      reviews: sorted.map(r => sanitizeReviewForClient(r, reviewerId))
+    });
+  } catch (err) {
+    console.error('Error in GET /api/reviews:', err);
+    res.status(500).json({ error: 'Failed to fetch reviews.' });
+  }
+});
+
+app.post('/api/reviews', async (req, res) => {
+  try {
+    const reviewerId = getOrSetReviewerId(req, res);
+    const reviews = await storage.getReviews();
+
+    if (reviews.some(r => r.reviewerId === reviewerId)) {
+      return res.status(409).json({ error: 'You have already submitted a review for MATH QUEST.' });
+    }
+
+    const { name, rating, title, comment } = req.body || {};
+    const cleanName = String(name || '').trim().slice(0, 50);
+    const cleanTitle = String(title || '').trim().slice(0, 80);
+    const cleanComment = String(comment || '').trim().slice(0, 600);
+    const numRating = Number(rating);
+
+    if (!cleanName || !cleanComment || !Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+      return res.status(400).json({ error: 'Please provide your name, a rating (1-5), and a review.' });
+    }
+
+    const newReview = {
+      id: `rev-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      reviewerId,
+      name: cleanName,
+      rating: numRating,
+      title: cleanTitle || `${numRating}-Star Review`,
+      comment: cleanComment,
+      helpfulBy: [],
+      createdAt: new Date().toISOString()
+    };
+
+    await storage.addReview(newReview);
+    const updatedReviews = await storage.getReviews();
+
+    res.status(201).json({
+      review: sanitizeReviewForClient(newReview, reviewerId),
+      stats: computeStats(updatedReviews)
+    });
+  } catch (err) {
+    console.error('Error in POST /api/reviews:', err);
+    res.status(500).json({ error: 'Failed to submit review.' });
+  }
+});
+
+app.post('/api/reviews/:id/helpful', async (req, res) => {
+  try {
+    const reviewerId = getOrSetReviewerId(req, res);
+    const result = await storage.toggleHelpful(req.params.id, reviewerId);
+
+    if (!result) {
+      return res.status(404).json({ error: 'Review not found.' });
+    }
+
+    res.json(result);
+  } catch (err) {
+    console.error('Error in POST /api/reviews/:id/helpful:', err);
+    res.status(500).json({ error: 'Failed to update helpful count.' });
+  }
+});
+
+async function startServer() {
+  storage = await createStorage();
+  app.listen(PORT, () => {
+    console.log(`MATH QUEST portal running on port ${PORT}`);
   });
-});
+}
 
-app.post('/api/reviews', (req, res) => {
-  const reviewerId = getOrSetReviewerId(req, res);
-  const reviews = readReviews();
-
-  if (reviews.some(r => r.reviewerId === reviewerId)) {
-    return res.status(409).json({ error: 'You have already submitted a review for MATH QUEST.' });
-  }
-
-  const { name, rating, title, comment } = req.body || {};
-  const cleanName = String(name || '').trim().slice(0, 50);
-  const cleanTitle = String(title || '').trim().slice(0, 80);
-  const cleanComment = String(comment || '').trim().slice(0, 600);
-  const numRating = Number(rating);
-
-  if (!cleanName || !cleanComment || !Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
-    return res.status(400).json({ error: 'Please provide your name, a rating (1-5), and a review.' });
-  }
-
-  const newReview = {
-    id: `rev-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
-    reviewerId,
-    name: cleanName,
-    rating: numRating,
-    title: cleanTitle || `${numRating}-Star Review`,
-    comment: cleanComment,
-    helpfulBy: [],
-    createdAt: new Date().toISOString()
-  };
-
-  reviews.unshift(newReview);
-  writeReviews(reviews);
-
-  res.status(201).json({
-    review: sanitizeReviewForClient(newReview, reviewerId),
-    stats: computeStats(reviews)
-  });
-});
-
-app.post('/api/reviews/:id/helpful', (req, res) => {
-  const reviewerId = getOrSetReviewerId(req, res);
-  const reviews = readReviews();
-  const target = reviews.find(r => r.id === req.params.id);
-
-  if (!target) {
-    return res.status(404).json({ error: 'Review not found.' });
-  }
-
-  if (!Array.isArray(target.helpfulBy)) {
-    target.helpfulBy = [];
-  }
-
-  const idx = target.helpfulBy.indexOf(reviewerId);
-  if (idx === -1) {
-    target.helpfulBy.push(reviewerId);
-  } else {
-    target.helpfulBy.splice(idx, 1);
-  }
-
-  writeReviews(reviews);
-  res.json({
-    id: target.id,
-    helpfulCount: target.helpfulBy.length,
-    markedHelpful: idx === -1
-  });
-});
-
-app.listen(PORT, () => {
-  ensureReviewsFile();
-  console.log(`MATH QUEST portal running on port ${PORT}`);
-});
+startServer();
