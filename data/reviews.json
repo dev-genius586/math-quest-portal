@@ -1,0 +1,26 @@
+[
+  {
+    "id": "seed-1",
+    "name": "Aarav S.",
+    "rating": 5,
+    "title": "Makes calculus feel like an RPG",
+    "comment": "The 8 Adventure Worlds and TUTOR AI explanations helped me finally understand derivatives. Super smooth UI!",
+    "createdAt": "2026-11-28T10:15:00.000Z"
+  },
+  {
+    "id": "seed-2",
+    "name": "Maya K.",
+    "rating": 5,
+    "title": "Graph Explorer is a lifesaver",
+    "comment": "Love having the scientific calculator and graph explorer built right in. Best math app I have used on Android.",
+    "createdAt": "2026-11-29T14:40:00.000Z"
+  },
+  {
+    "id": "seed-3",
+    "name": "Liam R.",
+    "rating": 4,
+    "title": "Great adaptive analytics",
+    "comment": "Tracks my weak spots accurately and gives targeted quests. Looking forward to more worlds!",
+    "createdAt": "2026-11-30T08:20:00.000Z"
+  }
+]

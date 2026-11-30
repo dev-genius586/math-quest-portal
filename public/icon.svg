@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0B0F19"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="8"/>
+  <circle cx="256" cy="256" r="168" stroke="#06B6D4" stroke-opacity="0.3" stroke-width="4" stroke-dasharray="12 12"/>
+  <path d="M256 88L304 196L416 212L332 292L354 408L256 350L158 408L180 292L96 212L208 196L256 88Z" fill="url(#starGrad)" stroke="#F59E0B" stroke-width="6"/>
+  <text x="256" y="282" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-weight="900" font-size="96">∑</text>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#0B0F19"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C3AED"/>
+      <stop offset="0.5" stop-color="#06B6D4"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="starGrad" x1="150" y1="100" x2="360" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C3AED" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+</svg>
