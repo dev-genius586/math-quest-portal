@@ -44,14 +44,13 @@
       padding: 0 20px;
     }
 
-    /* Header */
     header {
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 15, 25, 0.8);
+      background: rgba(11, 15, 25, 0.85);
     }
 
     .nav {
@@ -96,7 +95,6 @@
       color: var(--text);
     }
 
-    /* Hero */
     .hero {
       padding: 64px 0 48px;
       display: grid;
@@ -198,8 +196,6 @@
       padding: 32px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      position: relative;
-      overflow: hidden;
     }
 
     .hero-card img {
@@ -227,7 +223,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Features */
     section {
       padding: 44px 0;
     }
@@ -245,7 +240,7 @@
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px;
     }
 
@@ -284,10 +279,66 @@
       color: var(--muted);
     }
 
+    /* Worlds & Install */
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .world-pill {
+      background: linear-gradient(145deg, rgba(30, 27, 75, 0.7), rgba(19, 24, 43, 0.9));
+      border: 1px solid rgba(124, 58, 237, 0.22);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .world-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(6, 182, 212, 0.16);
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
     /* Reviews Section */
     .reviews-layout {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 28px;
       align-items: start;
     }
@@ -349,7 +400,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Form */
     .review-form {
       margin-top: 22px;
       padding-top: 22px;
@@ -359,6 +409,16 @@
     .review-form h3 {
       font-size: 1.05rem;
       margin-bottom: 14px;
+    }
+
+    .already-reviewed {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--text);
+      font-size: 0.92rem;
     }
 
     .field {
@@ -424,7 +484,31 @@
     .status-msg.ok { color: var(--success); }
     .status-msg.err { color: var(--danger); }
 
-    /* Review List */
+    .reviews-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
     .reviews-list {
       display: flex;
       flex-direction: column;
@@ -477,6 +561,28 @@
     .review-body {
       color: var(--muted);
       font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .helpful-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .helpful-btn.active,
+    .helpful-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(6, 182, 212, 0.1);
     }
 
     footer {
@@ -516,6 +622,8 @@
       </a>
       <nav class="nav-links">
         <a href="#features">Features</a>
+        <a href="#worlds">Worlds</a>
+        <a href="#install">Install</a>
         <a href="#reviews">Reviews</a>
         <a href="/download/math-quest.apk" class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">Download APK</a>
       </nav>
@@ -551,8 +659,8 @@
         <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">Direct APK Installer</p>
         <div class="meta-pills">
           <span class="pill">Android 8.0+</span>
-          <span class="pill">~11.4 MB</span>
-          <span class="pill" id="hero-rating-pill">★ 4.7</span>
+          <span class="pill">5.2 MB</span>
+          <span class="pill" id="hero-rating-pill">No reviews yet</span>
         </div>
       </div>
     </section>
@@ -589,53 +697,120 @@
       </div>
     </section>
 
+    <section id="worlds">
+      <h2 class="section-title">8 Adventure Worlds</h2>
+      <p class="section-sub">Master every branch of mathematics one quest at a time.</p>
+      <div class="worlds-grid">
+        <div class="world-pill"><span class="world-num">1</span>Arithmetic</div>
+        <div class="world-pill"><span class="world-num">2</span>Algebra</div>
+        <div class="world-pill"><span class="world-num">3</span>Geometry</div>
+        <div class="world-pill"><span class="world-num">4</span>Trigonometry</div>
+        <div class="world-pill"><span class="world-num">5</span>Calculus</div>
+        <div class="world-pill"><span class="world-num">6</span>Probability</div>
+        <div class="world-pill"><span class="world-num">7</span>Number Theory</div>
+        <div class="world-pill"><span class="world-num">8</span>Logic & Proofs</div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">How to Install</h2>
+      <p class="section-sub">Get MATH QUEST running on your Android device in under a minute.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-badge">Step 1</span>
+          <h3>Download the APK</h3>
+          <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">Tap <strong>Download APK</strong> above to save <code>MathQuest.apk</code> to your device.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-badge">Step 2</span>
+          <h3>Allow Unknown Apps</h3>
+          <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">When prompted by Android, enable <em>Install unknown apps</em> for your browser or file manager.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-badge">Step 3</span>
+          <h3>Install & Launch</h3>
+          <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">Tap <strong>Install</strong>, open MATH QUEST, and start your first quest.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="reviews">
       <h2 class="section-title">Player Reviews</h2>
-      <p class="section-sub">See what learners think—or share your own experience with MATH QUEST.</p>
+      <p class="section-sub">Verified community feedback—each player can submit one review.</p>
 
       <div class="reviews-layout">
         <div class="card">
           <div class="rating-big">
             <span class="rating-num" id="avg-rating">0.0</span>
             <div>
-              <div class="stars-display" id="avg-stars">★★★★★</div>
+              <div class="stars-display" id="avg-stars">☆☆☆☆☆</div>
               <div class="rating-count" id="total-reviews">0 reviews</div>
             </div>
           </div>
 
           <div id="distribution-bars"></div>
 
-          <form class="review-form" id="review-form">
-            <h3>Leave a Review</h3>
-            <div class="field">
-              <label>Your Rating</label>
-              <div class="star-picker" id="star-picker">
-                <button type="button" class="star-btn active" data-val="1">★</button>
-                <button type="button" class="star-btn active" data-val="2">★</button>
-                <button type="button" class="star-btn active" data-val="3">★</button>
-                <button type="button" class="star-btn active" data-val="4">★</button>
-                <button type="button" class="star-btn active" data-val="5">★</button>
+          <div id="review-form-container">
+            <form class="review-form" id="review-form">
+              <h3>Leave a Review</h3>
+              <div class="field">
+                <label>Your Rating</label>
+                <div class="star-picker" id="star-picker">
+                  <button type="button" class="star-btn active" data-val="1">★</button>
+                  <button type="button" class="star-btn active" data-val="2">★</button>
+                  <button type="button" class="star-btn active" data-val="3">★</button>
+                  <button type="button" class="star-btn active" data-val="4">★</button>
+                  <button type="button" class="star-btn active" data-val="5">★</button>
+                </div>
               </div>
-            </div>
-            <div class="field">
-              <label for="rev-name">Name</label>
-              <input id="rev-name" type="text" placeholder="e.g. Alex M." maxlength="50" required />
-            </div>
-            <div class="field">
-              <label for="rev-title">Title (optional)</label>
-              <input id="rev-title" type="text" placeholder="e.g. Awesome math app!" maxlength="80" />
-            </div>
-            <div class="field">
-              <label for="rev-comment">Review</label>
-              <textarea id="rev-comment" rows="3" placeholder="Share what you liked..." maxlength="600" required></textarea>
-            </div>
-            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Submit Review</button>
-            <div class="status-msg" id="form-status"></div>
-          </form>
+              <div class="field">
+                <label for="rev-name">Name</label>
+                <input id="rev-name" type="text" placeholder="e.g. Alex M." maxlength="50" required />
+              </div>
+              <div class="field">
+                <label for="rev-title">Title (optional)</label>
+                <input id="rev-title" type="text" placeholder="e.g. Awesome math app!" maxlength="80" />
+              </div>
+              <div class="field">
+                <label for="rev-comment">Review</label>
+                <textarea id="rev-comment" rows="3" placeholder="Share your honest experience..." maxlength="600" required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Submit Review</button>
+              <div class="status-msg" id="form-status"></div>
+            </form>
+          </div>
+
+          <div class="already-reviewed" id="already-reviewed-box" style="display: none;">
+            <strong>Thank you for your review!</strong>
+            <p style="color: var(--muted); margin-top: 4px; font-size: 0.86rem;">
+              You have already submitted a review for MATH QUEST. Each user can submit one review.
+            </p>
+          </div>
         </div>
 
-        <div class="reviews-list" id="reviews-list">
-          <div class="review-item" style="color: var(--muted);">Loading reviews...</div>
+        <div>
+          <div class="reviews-controls">
+            <span style="color: var(--muted); font-size: 0.9rem;" id="showing-label">Showing all reviews</span>
+            <div class="controls-group">
+              <select id="filter-stars" class="select-input">
+                <option value="all">All Stars</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+              <select id="sort-reviews" class="select-input">
+                <option value="newest">Newest First</option>
+                <option value="highest">Highest Rated</option>
+                <option value="helpful">Most Helpful</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="reviews-list" id="reviews-list">
+            <div class="review-item" style="color: var(--muted);">Loading reviews...</div>
+          </div>
         </div>
       </div>
     </section>
@@ -649,6 +824,7 @@
 
   <script>
     let selectedRating = 5;
+    let cachedData = { hasReviewed: false, stats: { total: 0, average: 0, distribution: {} }, reviews: [] };
 
     const starButtons = document.querySelectorAll('.star-btn');
     starButtons.forEach(btn => {
@@ -667,7 +843,8 @@
     }
 
     function renderStars(count) {
-      return '★'.repeat(count) + '☆'.repeat(5 - count);
+      const n = Math.round(count);
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
     }
 
     function formatDate(iso) {
@@ -678,10 +855,75 @@
       }
     }
 
+    function updateReviewFormVisibility(hasReviewed) {
+      const formContainer = document.getElementById('review-form-container');
+      const alreadyBox = document.getElementById('already-reviewed-box');
+      if (hasReviewed) {
+        formContainer.style.display = 'none';
+        alreadyBox.style.display = 'block';
+      } else {
+        formContainer.style.display = 'block';
+        alreadyBox.style.display = 'none';
+      }
+    }
+
+    function renderReviewsList() {
+      const filterVal = document.getElementById('filter-stars').value;
+      const sortVal = document.getElementById('sort-reviews').value;
+
+      let list = [...cachedData.reviews];
+      if (filterVal !== 'all') {
+        const starNum = Number(filterVal);
+        list = list.filter(r => r.rating === starNum);
+      }
+
+      if (sortVal === 'highest') {
+        list.sort((a, b) => b.rating - a.rating || new Date(b.createdAt) - new Date(a.createdAt));
+      } else if (sortVal === 'helpful') {
+        list.sort((a, b) => (b.helpfulCount || 0) - (a.helpfulCount || 0) || new Date(b.createdAt) - new Date(a.createdAt));
+      } else {
+        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      document.getElementById('showing-label').textContent =
+        `Showing ${list.length} ${list.length === 1 ? 'review' : 'reviews'}`;
+
+      const listEl = document.getElementById('reviews-list');
+      if (!list.length) {
+        listEl.innerHTML = '<div class="review-item" style="color: var(--muted);">No reviews yet. Be the first to review MATH QUEST!</div>';
+        return;
+      }
+
+      listEl.innerHTML = list.map(r => `
+        <article class="review-item">
+          <div class="review-head">
+            <div class="reviewer">
+              <div class="avatar">${escapeHtml((r.name || '?')[0].toUpperCase())}</div>
+              <div>
+                <strong>${escapeHtml(r.name)}</strong>
+                <div class="review-date">${formatDate(r.createdAt)}</div>
+              </div>
+            </div>
+            <div class="stars-display" style="font-size: 1rem;">${renderStars(r.rating)}</div>
+          </div>
+          <div class="review-title">${escapeHtml(r.title)}</div>
+          <p class="review-body">${escapeHtml(r.comment)}</p>
+          <button type="button" class="helpful-btn ${r.markedHelpful ? 'active' : ''}" onclick="toggleHelpful('${escapeHtml(r.id)}')">
+            👍 Helpful (${r.helpfulCount || 0})
+          </button>
+        </article>
+      `).join('');
+    }
+
     function renderReviews(data) {
-      const { stats, reviews } = data;
+      cachedData = data;
+      const { stats, hasReviewed } = data;
+      updateReviewFormVisibility(hasReviewed || localStorage.getItem('mq_reviewed') === '1');
+
       document.getElementById('avg-rating').textContent = stats.average.toFixed(1);
-      document.getElementById('hero-rating-pill').textContent = `★ ${stats.average.toFixed(1)} (${stats.total})`;
+      document.getElementById('avg-stars').textContent = stats.total > 0 ? renderStars(stats.average) : '☆☆☆☆☆';
+      document.getElementById('hero-rating-pill').textContent =
+        stats.total > 0 ? `★ ${stats.average.toFixed(1)} (${stats.total})` : 'No reviews yet';
       document.getElementById('total-reviews').textContent = `${stats.total} ${stats.total === 1 ? 'review' : 'reviews'}`;
 
       const barsEl = document.getElementById('distribution-bars');
@@ -697,28 +939,18 @@
         `;
       }).join('');
 
-      const listEl = document.getElementById('reviews-list');
-      if (!reviews.length) {
-        listEl.innerHTML = '<div class="review-item" style="color: var(--muted);">No reviews yet. Be the first to review MATH QUEST!</div>';
-        return;
-      }
+      renderReviewsList();
+    }
 
-      listEl.innerHTML = reviews.map(r => `
-        <article class="review-item">
-          <div class="review-head">
-            <div class="reviewer">
-              <div class="avatar">${escapeHtml((r.name || '?')[0].toUpperCase())}</div>
-              <div>
-                <strong>${escapeHtml(r.name)}</strong>
-                <div class="review-date">${formatDate(r.createdAt)}</div>
-              </div>
-            </div>
-            <div class="stars-display" style="font-size: 1rem;">${renderStars(r.rating)}</div>
-          </div>
-          <div class="review-title">${escapeHtml(r.title)}</div>
-          <p class="review-body">${escapeHtml(r.comment)}</p>
-        </article>
-      `).join('');
+    async function toggleHelpful(id) {
+      try {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}/helpful`, { method: 'POST' });
+        if (res.ok) {
+          await loadReviews();
+        }
+      } catch {
+        // ignore network errors
+      }
     }
 
     async function loadReviews() {
@@ -731,6 +963,9 @@
           '<div class="review-item" style="color: var(--danger);">Could not load reviews.</div>';
       }
     }
+
+    document.getElementById('filter-stars').addEventListener('change', renderReviewsList);
+    document.getElementById('sort-reviews').addEventListener('change', renderReviewsList);
 
     document.getElementById('review-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -753,15 +988,18 @@
         });
         const data = await res.json();
         if (!res.ok) {
+          if (res.status === 409) {
+            localStorage.setItem('mq_reviewed', '1');
+            updateReviewFormVisibility(true);
+          }
           statusEl.textContent = data.error || 'Failed to submit review.';
           statusEl.classList.add('err');
           return;
         }
+        localStorage.setItem('mq_reviewed', '1');
         document.getElementById('review-form').reset();
         selectedRating = 5;
         starButtons.forEach(b => b.classList.add('active'));
-        statusEl.textContent = 'Thank you! Your review has been published.';
-        statusEl.classList.add('ok');
         await loadReviews();
       } catch {
         statusEl.textContent = 'Network error. Please try again.';

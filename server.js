@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -12,39 +13,12 @@ const APK_PATH = path.join(__dirname, 'downloads', 'MathQuest.apk');
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const DEFAULT_REVIEWS = [
-  {
-    id: 'seed-1',
-    name: 'Aarav S.',
-    rating: 5,
-    title: 'Makes calculus feel like an RPG',
-    comment: 'The 8 Adventure Worlds and TUTOR AI explanations helped me finally understand derivatives. Super smooth UI!',
-    createdAt: '2026-11-28T10:15:00.000Z'
-  },
-  {
-    id: 'seed-2',
-    name: 'Maya K.',
-    rating: 5,
-    title: 'Graph Explorer is a lifesaver',
-    comment: 'Love having the scientific calculator and graph explorer built right in. Best math app I have used on Android.',
-    createdAt: '2026-11-29T14:40:00.000Z'
-  },
-  {
-    id: 'seed-3',
-    name: 'Liam R.',
-    rating: 4,
-    title: 'Great adaptive analytics',
-    comment: 'Tracks my weak spots accurately and gives targeted quests. Looking forward to more worlds!',
-    createdAt: '2026-11-30T08:20:00.000Z'
-  }
-];
-
 function ensureReviewsFile() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(REVIEWS_FILE)) {
-    fs.writeFileSync(REVIEWS_FILE, JSON.stringify(DEFAULT_REVIEWS, null, 2), 'utf8');
+    fs.writeFileSync(REVIEWS_FILE, '[]', 'utf8');
   }
 }
 
@@ -53,15 +27,39 @@ function readReviews() {
   try {
     const raw = fs.readFileSync(REVIEWS_FILE, 'utf8');
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : DEFAULT_REVIEWS;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return DEFAULT_REVIEWS;
+    return [];
   }
 }
 
 function writeReviews(reviews) {
   ensureReviewsFile();
   fs.writeFileSync(REVIEWS_FILE, JSON.stringify(reviews, null, 2), 'utf8');
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > -1) {
+      const k = part.slice(0, idx).trim();
+      const v = decodeURIComponent(part.slice(idx + 1).trim());
+      cookies[k] = v;
+    }
+  }
+  return cookies;
+}
+
+function getOrSetReviewerId(req, res) {
+  const cookies = parseCookies(req);
+  let id = cookies.mq_reviewer_id;
+  if (!id || !/^[a-f0-9]{24}$/.test(id)) {
+    id = crypto.randomBytes(12).toString('hex');
+    res.setHeader('Set-Cookie', `mq_reviewer_id=${id}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly`);
+  }
+  return id;
 }
 
 function computeStats(reviews) {
@@ -77,6 +75,21 @@ function computeStats(reviews) {
   return { total, average, distribution };
 }
 
+function sanitizeReviewForClient(r, reviewerId) {
+  const helpfulBy = Array.isArray(r.helpfulBy) ? r.helpfulBy : [];
+  return {
+    id: r.id,
+    name: r.name,
+    rating: r.rating,
+    title: r.title,
+    comment: r.comment,
+    createdAt: r.createdAt,
+    helpfulCount: helpfulBy.length,
+    markedHelpful: helpfulBy.includes(reviewerId),
+    isOwn: r.reviewerId === reviewerId
+  };
+}
+
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', app: 'MATH QUEST' });
 });
@@ -89,16 +102,27 @@ app.get('/download/math-quest.apk', (_req, res) => {
   res.download(APK_PATH, 'MathQuest.apk');
 });
 
-app.get('/api/reviews', (_req, res) => {
+app.get('/api/reviews', (req, res) => {
+  const reviewerId = getOrSetReviewerId(req, res);
   const reviews = readReviews();
   const sorted = [...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const hasReviewed = sorted.some(r => r.reviewerId === reviewerId);
+
   res.json({
+    hasReviewed,
     stats: computeStats(sorted),
-    reviews: sorted
+    reviews: sorted.map(r => sanitizeReviewForClient(r, reviewerId))
   });
 });
 
 app.post('/api/reviews', (req, res) => {
+  const reviewerId = getOrSetReviewerId(req, res);
+  const reviews = readReviews();
+
+  if (reviews.some(r => r.reviewerId === reviewerId)) {
+    return res.status(409).json({ error: 'You have already submitted a review for MATH QUEST.' });
+  }
+
   const { name, rating, title, comment } = req.body || {};
   const cleanName = String(name || '').trim().slice(0, 50);
   const cleanTitle = String(title || '').trim().slice(0, 80);
@@ -109,13 +133,14 @@ app.post('/api/reviews', (req, res) => {
     return res.status(400).json({ error: 'Please provide your name, a rating (1-5), and a review.' });
   }
 
-  const reviews = readReviews();
   const newReview = {
-    id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: `rev-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    reviewerId,
     name: cleanName,
     rating: numRating,
     title: cleanTitle || `${numRating}-Star Review`,
     comment: cleanComment,
+    helpfulBy: [],
     createdAt: new Date().toISOString()
   };
 
@@ -123,8 +148,36 @@ app.post('/api/reviews', (req, res) => {
   writeReviews(reviews);
 
   res.status(201).json({
-    review: newReview,
+    review: sanitizeReviewForClient(newReview, reviewerId),
     stats: computeStats(reviews)
+  });
+});
+
+app.post('/api/reviews/:id/helpful', (req, res) => {
+  const reviewerId = getOrSetReviewerId(req, res);
+  const reviews = readReviews();
+  const target = reviews.find(r => r.id === req.params.id);
+
+  if (!target) {
+    return res.status(404).json({ error: 'Review not found.' });
+  }
+
+  if (!Array.isArray(target.helpfulBy)) {
+    target.helpfulBy = [];
+  }
+
+  const idx = target.helpfulBy.indexOf(reviewerId);
+  if (idx === -1) {
+    target.helpfulBy.push(reviewerId);
+  } else {
+    target.helpfulBy.splice(idx, 1);
+  }
+
+  writeReviews(reviews);
+  res.json({
+    id: target.id,
+    helpfulCount: target.helpfulBy.length,
+    markedHelpful: idx === -1
   });
 });
 
